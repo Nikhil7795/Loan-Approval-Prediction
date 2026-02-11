@@ -1,13 +1,13 @@
 import streamlit as st
 import pandas as pd
 import joblib
-
-pipeline = joblib.load(r"artifacts\loan_pipeline.pkl")
+#streamlit run app.py
+pipeline = joblib.load("loan_pipeline.pkl")
 
 st.title("Loan Approval Prediction System")
 
 age = st.slider("Person Age", 18, 100, 25)
-income = st.slider("Income", 10000, 300000, 50000)
+income = st.slider("Income Per Anumn", 10000, 3000000, 50000)
 
 gender = st.selectbox("Gender", ["female", "male"])
 
@@ -38,6 +38,9 @@ credit_score = st.slider("Credit Score", 300, 850, 650)
 # -------------------------
 # PREDICTION
 # -------------------------
+# -------------------------
+# PREDICTION
+# -------------------------
 if st.button("Check Loan Approval"):
 
     loan_percent_income = loan_amnt / income
@@ -58,21 +61,22 @@ if st.button("Check Loan Approval"):
         "previous_loan_defaults_on_file": previous_default
     }])
 
-    # match training column order
-    input_data = input_data[pipeline.feature_names_in_]
+    prob_default = pipeline.predict_proba(input_data)[0][1]#we get 2 prob one for repay and other for deafult
 
-    # 🔍 DEBUG PRINTS
-    print("\n===== STREAMLIT INPUT DATA =====")
-    print(input_data)
-    print("\n===== DTYPES =====")
-    print(input_data.dtypes)
-    print("\n===== VALUES LIST =====")
-    print(input_data.values)
-    print("===============================\n")
+    st.subheader("Risk Analysis")
 
-    prediction = pipeline.predict(input_data)[0]
+    st.write(f"Probability of Default: {prob_default:.2f}")
 
-    if prediction == 1:
-        st.success("✅ Loan Approved")
+    if prob_default < 0.35:
+        st.success("✅ Loan Approved (Low Risk)")
+    elif prob_default < 0.60:
+        st.warning("⚠️ Manual Review Required (Medium Risk)")
     else:
-        st.error("❌ Loan Rejected")
+        st.error("❌ Loan Rejected (High Risk)")
+
+
+
+
+
+
+
