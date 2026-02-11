@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 #streamlit run app.py
-pipeline = joblib.load("loan_pipeline.pkl")
+pipeline = joblib.load("Notebook\loan_pipeline.pkl")
 
 st.title("Loan Approval Prediction System")
 
